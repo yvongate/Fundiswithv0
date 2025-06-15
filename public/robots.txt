@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fundis.fr/sitemap.xml
+
+Allow: /
+Allow: /offres
+Allow: /blog
+Allow: /blog/*
+Allow: /ressources
+Allow: /ressources/*
+
+Disallow: /admin/
+Disallow: /admin/*
+Disallow: /api/
+Disallow: /_next/
+Disallow: /private/
+
+Crawl-delay: 1
