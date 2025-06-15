@@ -10,18 +10,21 @@ const nextConfig = {
     formats: ["image/webp", "image/avif"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 31536000, // 1 an
+    minimumCacheTTL: 31536000,
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    unoptimized: false, // Activer l'optimisation
+    unoptimized: false,
     loader: "default",
-    // quality: 75 <- SUPPRIMÉ car non supporté dans next.config.mjs
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**",
+      },
+    ],
   },
   experimental: {
     optimizeCss: true,
     optimizePackageImports: ["lucide-react", "framer-motion"],
-    webpackBuildWorker: true,
-    gzipSize: true,
   },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
@@ -35,7 +38,6 @@ const nextConfig = {
     },
   },
   webpack: (config, { dev, isServer }) => {
-    // Optimisations webpack pour réduire la taille du bundle
     if (!dev && !isServer) {
       config.optimization = {
         ...config.optimization,
@@ -68,10 +70,6 @@ const nextConfig = {
         {
           key: "Referrer-Policy",
           value: "strict-origin-when-cross-origin",
-        },
-        {
-          key: "Strict-Transport-Security",
-          value: "max-age=31536000; includeSubDomains",
         },
       ],
     },

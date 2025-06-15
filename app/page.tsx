@@ -1,61 +1,97 @@
-"use client"
+"use client";
 
-import { Suspense, useState, useEffect, lazy } from "react"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { Star, MessageCircle } from "lucide-react"
-import Link from "next/link"
-import Image from "next/image"
-import { siteConfig } from "@/config/site"
+import { Suspense, useState, useEffect, lazy } from "react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Star, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { siteConfig } from "@/config/site";
 
-// Lazy loading des composants lourds
+// Lazy loading des composants lourds avec gestion d'erreur
 const MobileMenu = lazy(() =>
-  import("@/components/client-components/mobile-menu").then((mod) => ({ default: mod.MobileMenu })),
-)
+  import("@/components/client-components/mobile-menu")
+    .then((mod) => ({
+      default: mod.MobileMenu,
+    }))
+    .catch(() => ({
+      default: () => (
+        <div className="w-8 h-8 bg-gray-100 rounded animate-pulse md:hidden" />
+      ),
+    }))
+);
+
 const MotionFadeUp = lazy(() =>
-  import("@/components/client-components/motion-wrapper").then((mod) => ({ default: mod.MotionFadeUp })),
-)
+  import("@/components/client-components/motion-wrapper")
+    .then((mod) => ({
+      default: mod.MotionFadeUp,
+    }))
+    .catch(() => ({
+      default: ({ children, delay, className }: any) => (
+        <div className={className}>{children}</div>
+      ),
+    }))
+);
+
 const OptimizedLogoCarousel = lazy(() =>
-  import("@/components/optimized-logo-carousel").then((mod) => ({ default: mod.OptimizedLogoCarousel })),
-)
+  import("@/components/optimized-logo-carousel")
+    .then((mod) => ({
+      default: mod.OptimizedLogoCarousel,
+    }))
+    .catch(() => ({
+      default: () => (
+        <div className="h-24 bg-gray-100 animate-pulse rounded-lg" />
+      ),
+    }))
+);
+
 const PortfolioSlider = lazy(() =>
-  import("@/components/client-components/portfolio-slider").then((mod) => ({ default: mod.PortfolioSlider })),
-)
+  import("@/components/client-components/portfolio-slider")
+    .then((mod) => ({
+      default: mod.PortfolioSlider,
+    }))
+    .catch(() => ({
+      default: () => (
+        <div className="h-80 bg-gray-100 animate-pulse rounded-lg" />
+      ),
+    }))
+);
 
 // Portfolio items optimisés
-const portfolioItems = siteConfig.portfolioItems
+const portfolioItems = siteConfig.portfolioItems || [];
 
 // Composant de fallback optimisé
 const ComponentSkeleton = ({ height = "h-20" }: { height?: string }) => (
   <div className={`${height} bg-gray-100 animate-pulse rounded-lg`} />
-)
+);
 
 export default function LandingPage() {
-  const [clientLogos, setClientLogos] = useState([])
-  const [isLoaded, setIsLoaded] = useState(false)
+  const [clientLogos, setClientLogos] = useState([]);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Charger les logos de manière asynchrone avec optimisation
   useEffect(() => {
     const loadLogos = async () => {
       try {
-        const { clientLogos: logos } = await import("@/components/client-logos")
-        setClientLogos(logos || [])
-        setIsLoaded(true)
+        const { clientLogos: logos } = await import(
+          "@/components/client-logos"
+        );
+        setClientLogos(logos || []);
+        setIsLoaded(true);
       } catch (error) {
-        console.error("Erreur lors du chargement des logos:", error)
-        setClientLogos([])
-        setIsLoaded(true)
+        console.error("Erreur lors du chargement des logos:", error);
+        setClientLogos([]);
+        setIsLoaded(true);
       }
-    }
+    };
 
     // Délai pour éviter le blocage du thread principal
-    const timer = setTimeout(loadLogos, 100)
-    return () => clearTimeout(timer)
-  }, [])
+    const timer = setTimeout(loadLogos, 100);
+    return () => clearTimeout(timer);
+  }, []);
 
-  const whatsappUrl = `https://wa.me/${siteConfig.whatsappNumber.replace(
-    "+",
-    "",
-  )}?text=${encodeURIComponent(siteConfig.whatsappMessage)}`
+  const whatsappUrl = `https://wa.me/${
+    siteConfig.whatsappNumber?.replace("+", "") || ""
+  }?text=${encodeURIComponent(siteConfig.whatsappMessage || "")}`;
 
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
@@ -74,10 +110,11 @@ export default function LandingPage() {
                   className="w-full h-full object-contain"
                   priority
                   sizes="(max-width: 768px) 32px, 40px"
-                  quality={90}
                 />
               </div>
-              <span className="font-bold text-gray-900 text-lg md:text-xl">{siteConfig.name}</span>
+              <span className="font-bold text-gray-900 text-lg md:text-xl">
+                {siteConfig.name}
+              </span>
             </div>
 
             {/* Navigation Desktop */}
@@ -86,7 +123,7 @@ export default function LandingPage() {
               role="navigation"
               aria-label="Navigation principale"
             >
-              {siteConfig.navLinks.map((item) => (
+              {siteConfig.navLinks?.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
@@ -100,8 +137,15 @@ export default function LandingPage() {
             </nav>
 
             {/* Mobile Menu Button */}
-            <Suspense fallback={<div className="w-8 h-8 bg-gray-100 rounded animate-pulse md:hidden" />}>
-              <MobileMenu links={siteConfig.navLinks} whatsappUrl={whatsappUrl} />
+            <Suspense
+              fallback={
+                <div className="w-8 h-8 bg-gray-100 rounded animate-pulse md:hidden" />
+              }
+            >
+              <MobileMenu
+                links={siteConfig.navLinks || []}
+                whatsappUrl={whatsappUrl}
+              />
             </Suspense>
 
             {/* WhatsApp Button Desktop */}
@@ -115,10 +159,10 @@ export default function LandingPage() {
                 border: "none",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#15803d"
+                e.currentTarget.style.backgroundColor = "#15803d";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#16a34a"
+                e.currentTarget.style.backgroundColor = "#16a34a";
               }}
               aria-label="Contacter Fundis sur WhatsApp"
             >
@@ -140,7 +184,6 @@ export default function LandingPage() {
             className="object-cover opacity-10"
             priority
             sizes="100vw"
-            quality={60}
             placeholder="blur"
             blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
           />
@@ -151,10 +194,23 @@ export default function LandingPage() {
             <Suspense fallback={<ComponentSkeleton height="h-32" />}>
               <MotionFadeUp>
                 <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-br from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-transparent leading-[1.1] pb-2">
-                  On vous crée un site web professionnel qui rend votre expertise
-                  <span className="text-green-600 font-semibold"> [visible]</span>,
-                  <span className="text-green-600 font-semibold"> [crédible]</span>
-                  et <span className="text-green-600 font-semibold"> [domine]</span> les résultats dans votre secteur
+                  On vous crée un site web professionnel qui rend votre
+                  expertise
+                  <span className="text-green-600 font-semibold">
+                    {" "}
+                    [visible]
+                  </span>
+                  ,
+                  <span className="text-green-600 font-semibold">
+                    {" "}
+                    [crédible]
+                  </span>
+                  et{" "}
+                  <span className="text-green-600 font-semibold">
+                    {" "}
+                    [domine]
+                  </span>{" "}
+                  les résultats dans votre secteur
                 </h1>
               </MotionFadeUp>
             </Suspense>
@@ -162,8 +218,9 @@ export default function LandingPage() {
             <Suspense fallback={<ComponentSkeleton height="h-16" />}>
               <MotionFadeUp delay={0.2}>
                 <p className="text-lg md:text-xl lg:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed px-4">
-                  Un site conçu avec une approche data-driven pour montrer ce que vous faites, et prouver que vous êtes
-                  le bon choix — dès les premières secondes
+                  Un site conçu avec une approche data-driven pour montrer ce
+                  que vous faites, et prouver que vous êtes le bon choix — dès
+                  les premières secondes
                 </p>
               </MotionFadeUp>
             </Suspense>
@@ -180,14 +237,17 @@ export default function LandingPage() {
                     border: "none",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = "#15803d"
+                    e.currentTarget.style.backgroundColor = "#15803d";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = "#16a34a"
+                    e.currentTarget.style.backgroundColor = "#16a34a";
                   }}
                   aria-label="Échanger avec Fundis sur WhatsApp"
                 >
-                  <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" aria-hidden="true" />
+                  <MessageCircle
+                    className="w-4 h-4 md:w-5 md:h-5 mr-2"
+                    aria-hidden="true"
+                  />
                   Échangeons dès maintenant
                 </a>
               </MotionFadeUp>
@@ -195,11 +255,15 @@ export default function LandingPage() {
 
             {/* Testimonial responsive */}
             <Suspense fallback={<ComponentSkeleton height="h-40" />}>
-              <MotionFadeUp delay={0.6} className="pt-8 md:pt-12 max-w-lg mx-auto px-4">
+              <MotionFadeUp
+                delay={0.6}
+                className="pt-8 md:pt-12 max-w-lg mx-auto px-4"
+              >
                 <div className="bg-white/60 backdrop-blur-xl rounded-2xl md:rounded-3xl p-6 md:p-8 shadow-xl border border-white/20">
                   <p className="text-gray-700 italic mb-4 md:mb-6 text-base md:text-lg leading-relaxed">
-                    &quot;Nous avons été impressionnés par la rigueur et le sens du détail. Chaque demande a été
-                    exécutée avec un niveau de qualité supérieur et dans un timing parfait.&quot;
+                    &quot;Nous avons été impressionnés par la rigueur et le sens
+                    du détail. Chaque demande a été exécutée avec un niveau de
+                    qualité supérieur et dans un timing parfait.&quot;
                   </p>
 
                   <div className="flex items-center justify-center gap-3 md:gap-4">
@@ -216,8 +280,14 @@ export default function LandingPage() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="text-left">
-                      <div className="font-semibold text-gray-900 text-base md:text-lg">Directrice Générale SITC</div>
-                      <div className="flex items-center gap-1 mb-1" role="img" aria-label="5 étoiles sur 5">
+                      <div className="font-semibold text-gray-900 text-base md:text-lg">
+                        Directrice Générale SITC
+                      </div>
+                      <div
+                        className="flex items-center gap-1 mb-1"
+                        role="img"
+                        aria-label="5 étoiles sur 5"
+                      >
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
@@ -240,13 +310,16 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12 md:mb-16">
             <p className="text-gray-600 mb-8 md:mb-12 text-base md:text-lg px-4">
-              Ils nous ont confié leur image, nous avons livré leur vitrine digitale.
+              Ils nous ont confié leur image, nous avons livré leur vitrine
+              digitale.
             </p>
           </div>
 
           <div className="flex justify-center items-center">
             <Suspense fallback={<ComponentSkeleton height="h-24" />}>
-              {isLoaded && <OptimizedLogoCarousel logos={clientLogos} columnCount={3} />}
+              {isLoaded && (
+                <OptimizedLogoCarousel logos={clientLogos} columnCount={3} />
+              )}
             </Suspense>
           </div>
         </div>
@@ -280,14 +353,17 @@ export default function LandingPage() {
                         border: "none",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = "#15803d"
+                        e.currentTarget.style.backgroundColor = "#15803d";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = "#16a34a"
+                        e.currentTarget.style.backgroundColor = "#16a34a";
                       }}
                       aria-label="Discuter avec Fundis sur WhatsApp"
                     >
-                      <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" aria-hidden="true" />
+                      <MessageCircle
+                        className="w-4 h-4 md:w-5 md:h-5 mr-2"
+                        aria-hidden="true"
+                      />
                       Discuter sur WhatsApp
                     </a>
                   </div>
@@ -298,7 +374,8 @@ export default function LandingPage() {
                 <MotionFadeUp delay={0.4}>
                   <div className="text-center px-4">
                     <h3 className="text-3xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-br from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-transparent leading-tight">
-                      Votre expertise mérite mieux qu&apos;une simple carte de visite
+                      Votre expertise mérite mieux qu&apos;une simple carte de
+                      visite
                     </h3>
                   </div>
                 </MotionFadeUp>
@@ -323,7 +400,10 @@ export default function LandingPage() {
       </section>
 
       {/* Portfolio Section responsive */}
-      <section id="realisations" className="py-24 md:py-32 bg-gradient-to-b from-gray-50 to-white">
+      <section
+        id="realisations"
+        className="py-24 md:py-32 bg-gradient-to-b from-gray-50 to-white"
+      >
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-16 md:mb-20">
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-br from-gray-900 via-gray-800 to-gray-600 bg-clip-text text-transparent mb-4">
@@ -350,7 +430,8 @@ export default function LandingPage() {
               Prêt à faire de votre image un avantage concurrentiel ?
             </h2>
             <p className="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed px-4">
-              Parlons de votre activité — et voyons comment un bon site peut la rendre plus crédible et visible.
+              Parlons de votre activité — et voyons comment un bon site peut la
+              rendre plus crédible et visible.
             </p>
             <div className="pt-6 md:pt-8">
               <a
@@ -363,14 +444,17 @@ export default function LandingPage() {
                   border: "none",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#15803d"
+                  e.currentTarget.style.backgroundColor = "#15803d";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#16a34a"
+                  e.currentTarget.style.backgroundColor = "#16a34a";
                 }}
                 aria-label="Discuter de votre projet numérique avec Fundis"
               >
-                <MessageCircle className="w-4 h-4 md:w-5 md:h-5 mr-2" aria-hidden="true" />
+                <MessageCircle
+                  className="w-4 h-4 md:w-5 md:h-5 mr-2"
+                  aria-hidden="true"
+                />
                 Discussions de votre projet numérique
               </a>
             </div>
@@ -394,11 +478,14 @@ export default function LandingPage() {
                   loading="lazy"
                 />
               </div>
-              <span className="font-bold text-gray-900 text-base md:text-lg">{siteConfig.name}</span>
+              <span className="font-bold text-gray-900 text-base md:text-lg">
+                {siteConfig.name}
+              </span>
             </div>
 
             <div className="text-xs md:text-sm text-gray-500">
-              {siteConfig.name} © {new Date().getFullYear()} Tous droits réservés
+              {siteConfig.name} © {new Date().getFullYear()} Tous droits
+              réservés
             </div>
 
             <div className="flex gap-4 text-xs md:text-sm text-gray-500">
@@ -409,7 +496,11 @@ export default function LandingPage() {
               >
                 Mentions légales
               </Link>
-              <Link href="/ressources" className="hover:text-gray-900 transition-colors duration-300" prefetch={false}>
+              <Link
+                href="/ressources"
+                className="hover:text-gray-900 transition-colors duration-300"
+                prefetch={false}
+              >
                 Ressources
               </Link>
             </div>
@@ -417,5 +508,5 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
-  )
+  );
 }

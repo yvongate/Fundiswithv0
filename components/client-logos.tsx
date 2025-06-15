@@ -1,63 +1,40 @@
-// Logos de clients avec des images optimisées
+"use client";
+
 export const clientLogos = [
   {
     id: 1,
     name: "SITC",
-    icon: "🏭",
+    icon: "🚛",
     imageSrc: "/images/logositc.png",
   },
   {
     id: 2,
-    name: "Fundis",
-    icon: "💼",
-    imageSrc: "/images/logosansarriere.png",
+    name: "Client 2",
+    icon: "🏢",
+    imageSrc: "/placeholder.svg?height=80&width=120&text=Client+2",
   },
   {
     id: 3,
-    name: "SITC",
-    icon: "🏭",
-    imageSrc: "/images/logositc.png",
+    name: "Client 3",
+    icon: "💼",
+    imageSrc: "/placeholder.svg?height=80&width=120&text=Client+3",
   },
   {
     id: 4,
-    name: "Fundis",
-    icon: "💼",
-    imageSrc: "/images/logosansarriere.png",
+    name: "Client 4",
+    icon: "🎯",
+    imageSrc: "/placeholder.svg?height=80&width=120&text=Client+4",
   },
   {
     id: 5,
-    name: "SITC",
-    icon: "🏭",
-    imageSrc: "/images/logositc.png",
+    name: "Client 5",
+    icon: "⚡",
+    imageSrc: "/placeholder.svg?height=80&width=120&text=Client+5",
   },
   {
     id: 6,
-    name: "Fundis",
-    icon: "💼",
-    imageSrc: "/images/logosansarriere.png",
-  },
-  {
-    id: 7,
-    name: "SITC",
-    icon: "🏭",
-    imageSrc: "/images/logositc.png",
-  },
-  {
-    id: 8,
-    name: "Fundis",
-    icon: "💼",
-    imageSrc: "/images/logosansarriere.png",
-  },
-  {
-    id: 9,
-    name: "SITC",
-    icon: "🏭",
-    imageSrc: "/images/logositc.png",
-  },
-  {
-    id: 10,
-    name: "Fundis",
-    icon: "💼",
-    imageSrc: "/images/logosansarriere.png",
+    name: "Client 6",
+    icon: "🌟",
+    imageSrc: "/placeholder.svg?height=80&width=120&text=Client+6",
   },
 ];
